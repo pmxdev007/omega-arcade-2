@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "games": [
+
+  ],
+  "_fields": {
+    "file": "Required. Exact .html filename in the repo.",
+    "title": "Name on the shelf.",
+    "tagline": "Short line under the title.",
+    "tags": "List of tags, e.g. [\"casual\", \"multiplayer\"]. Players can filter by these.",
+    "thumb": "Picture address. Leave it out and the site looks for thumbnails/<filename>.webp by itself.",
+    "canplayloggedout": "true = offline game, anyone can play. false = online game, players must log in. If you leave it out, the tag \"offline\" counts as true and everything else needs a login.",
+    "models": "Optional. AI models used, shown on the details page.",
+    "bio": "Optional. Longer description for the details page.",
+    "hot": "Optional. true adds a Hot flag and favours the game at the top of the page.",
+    "hidden": "true removes the game from the shelf."
+  }
+}

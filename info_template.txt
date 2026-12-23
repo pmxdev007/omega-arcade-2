@@ -1,0 +1,17 @@
+Copy everything from { to } into the "games": [ ] list in info.json.
+Put a comma between games: },
+
+    {
+      "file": "filename.html",
+      "title": "Sample Text",
+      "tagline": "Description",
+      "tags": ["arcade", "casual"],
+      "thumb": "https://pmxdev007.github.io/omega-arcade-2/thumbnails/filename.webp",
+      "canplayloggedout": true,
+      "models": ["Claude Opus 5.6"],
+      "hidden": false
+    }
+
+canplayloggedout
+  true  = offline game, anyone can play it
+  false = online game, players have to log in first
