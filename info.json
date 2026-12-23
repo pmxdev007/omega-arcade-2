@@ -1,7 +1,16 @@
 {
   "version": 1,
   "games": [
-
+    {
+      "file": "murdermayhem2.html",
+      "title": "Murder Mayhem 2",
+      "tagline": "One guest is the Murderer. Find out who before it's too late.",
+      "tags": ["multiplayer", "3D", "mystery"],
+      "canplayloggedout": false,
+      "models": ["Claude Opus 5.6"],
+      "bio": "A 3D murder mystery for up to 16 players. Supports single player w/ bots.",
+      "hidden": false
+    }
   ],
   "_fields": {
     "file": "Required. Exact .html filename in the repo.",
@@ -12,7 +21,6 @@
     "canplayloggedout": "true = offline game, anyone can play. false = online game, players must log in. If you leave it out, the tag \"offline\" counts as true and everything else needs a login.",
     "models": "Optional. AI models used, shown on the details page.",
     "bio": "Optional. Longer description for the details page.",
-    "hot": "Optional. true adds a Hot flag and favours the game at the top of the page.",
     "hidden": "true removes the game from the shelf."
   }
 }
