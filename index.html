@@ -367,6 +367,17 @@ dialog.sheet{--c:26px;--edge:linear-gradient(140deg,var(--accent),var(--line) 30
 .facts dd{margin-top:3px;font-weight:600}
 .like{margin-top:28px}.like h3{margin-bottom:8px}
 
+/* update history */
+.past{margin-top:28px}.past h3{font:700 17px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.past ol{list-style:none;border-left:2px solid var(--line-2);margin-left:5px}
+.past li{position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;padding:10px 0 10px 22px}
+.past li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;background:var(--surface-3);transform:rotate(45deg)}
+.past li:first-child::before{background:var(--accent)}
+.past li.more::before,.past li.none-yet::before{display:none}
+.past b{font-weight:600}.past time{color:var(--muted);font-size:15px}
+.past p{grid-column:1/-1;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere;max-width:64ch}
+.past .none-yet{color:var(--muted);display:block}
+
 /* lucky pick */
 #lucky{width:min(1080px,calc(100vw - 24px));text-align:center}
 #lucky h2{padding-inline:48px}
@@ -800,7 +811,7 @@ const AUTH = {
   },
   keep(u, bans, token) { this.bans = bans || []; const old = store.get("user", null); store.set("user", { id: u.id, name: u.name, bans: this.bans, token: token || old?.token, at: old?.id === u.id && !token ? old.at : Date.now() }); return u; },
   /* ask the server again: still logged in, and any new or lifted bans? */
-  async check() { const r = await this.call("me"); if (!r?.ok) return; if (r.user) { this.user = this.keep(r.user, r.bans); } else if (this.user && (FUN || store.get("user", null)?.token)) { this.user = null; this.bans = []; try { localStorage.removeItem("oa2.user"); } catch {} } },
+  async check() { const r = await this.call("me"); if (!r?.ok) return; if (r.user) { this.user = this.keep(r.user, r.bans); } else if (this.user && (FUN || !store.get("user", null) || store.get("user", null).token)) { this.user = null; this.bans = []; try { localStorage.removeItem("oa2.user"); } catch {} } },
   banFor(g) { const b = this.bans.filter(x => !x.until || x.until > Date.now()); return b.find(x => x.scope === "site") || (g && (b.find(x => x.scope === "game" && x.game === g.id) || (!g.open && b.find(x => x.scope === "online")))) || null; },
   get app() { return isWeb ? LOGIN_APPS[BASE] : undefined; },
   get ready() { return !!this.app; },
@@ -1218,7 +1229,7 @@ function toGame(raw) {
   return {
     id: file.toLowerCase(), file, title: plain(v.title) || file.replace(/\.html?$/i, "").replace(/[-_]+/g, " "),
     line: plain(v.tagline), bio: plain(v.bio), tags: tags.filter((t, i) => low[i] !== "offline" && low[i] !== "online").map(t => t.replace(/_/g, " ")),
-    models: words(v.models ?? v.model), thumb: String(v.thumb || "").trim(), hot: truthy(v.hot), hidden: truthy(v.hidden),
+    models: words(v.models ?? v.model), was: words(v.formerly), thumb: String(v.thumb || "").trim(), hot: truthy(v.hot), hidden: truthy(v.hidden),
     open: said ? truthy(v.canplayloggedout) : low.includes("offline"), said: said || low.includes("offline") || low.includes("online"),
     size: 0, sha: "", missing: false, art: 0,
   };
@@ -1635,17 +1646,45 @@ function showDetails(g) {
       <button class="btn big cut" id="d-fav">${ic("heart")}${P.favs.includes(g.id) ? "Remove favourite" : "Favourite"}</button>
       ${canSave(g) ? `<button class="btn big cut" id="d-save">${ic("save")}${S.saved.has(g.id) ? "Remove saved copy" : "Save for offline"}</button>` : ""}
       <button class="btn big cut" id="d-link">${ic("link")}Copy link</button></div>
-    <dl class="facts"><div><dt>Access</dt><dd>${g.open ? "No login needed" : "Login needed"}</dd></div>
+    <dl class="facts"><div><dt>Released</dt><dd id="d-born">Checking</dd></div><div><dt>Last updated</dt><dd id="d-last">Checking</dd></div><div><dt>Access</dt><dd>${g.open ? "No login needed" : "Login needed"}</dd></div>
       <div><dt>Your time</dt><dd>${howLong(sec)}${p ? `, ${plural(p.n, "visit")}` : ""}</dd></div>
       <div><dt>Charge</dt><dd>${n} of 7${n < 7 ? `, next at ${howLong(CHARGE[n] * 60)}` : ""}</dd></div>
       ${g.size ? `<div><dt>Download size</dt><dd>${mb(g.size)}</dd></div>` : ""}${g.tags.length ? `<div><dt>Tags</dt><dd>${esc(g.tags.join(", "))}</dd></div>` : ""}${g.models.length ? `<div><dt>Made with</dt><dd>${esc(g.models.join(", "))}</dd></div>` : ""}</dl>
+    <div class="past"><h3>Update history</h3><ol id="d-past"></ol></div>
     ${like.length ? `<div class="like"><h3>More like this</h3><div class="rail"></div></div>` : ""}</div></div>`;
   $(".d-art", d).append(hide ? plate({ title: "?" }) : art(g, false));
   if (like.length) $(".like .rail", d).append(...like.map(x => { const b = document.createElement("button"); b.className = "resume cut"; b.dataset.info = x.id; b.innerHTML = `<span class="pic"></span><span><b>${esc(x.title)}</b><small>${x.open ? "No login needed" : "Online"}</small></span>`; $(".pic", b).append(art(x)); return b; }));
   $("#d-fav").onclick = () => { toggleFav(g); $("#d-fav").innerHTML = ic("heart") + (P.favs.includes(g.id) ? "Remove favourite" : "Favourite"); };
   if ($("#d-save")) $("#d-save").onclick = e => toggleSaved(g, e.currentTarget);
   $("#d-link").onclick = async () => { const u = FUN ? homeOf(g) : `${BASE}#play=${encodeURIComponent(g.file.replace(/\.html?$/i, ""))}`; try { await navigator.clipboard.writeText(u); toast("Link copied", "Send it to a friend to show them this game.", { icon: "link", kind: "good" }); } catch { prompt("Copy this link", u); } };
+  $("#d-past").dataset.id = g.id; drawPast(g);
   openSheet(d);
+}
+
+/* ---- release date and update history: every upload of a game's file, read from GitHub. Only for looking at ---- */
+const dayOf = t => new Date(t).toLocaleDateString([], { dateStyle: "medium" });
+/* what the uploader wrote, without the text GitHub fills in by itself */
+function noteOf(msg) {
+  const l = String(msg || "").split(/\r?\n/).filter(x => !/^\s*(co-authored-by|signed-off-by):/i.test(x) && !/generated with/i.test(x)), auto = /^\s*(add files via upload|(create|update|delete|rename|add) \S+\.\w+( to \S+\.\w+)?)\s*$/i;
+  if (auto.test(l[0] || "")) l.shift(); return l.join("\n").trim().replace(/\n{3,}/g, "\n\n");
+}
+async function historyOf(g) {
+  const all = store.get("past", {}), kept = all[g.id]; if (kept && Date.now() - kept.at < 6e5) return kept.list;
+  try {
+    const seen = new Map();
+    for (const file of new Set([g.file, ...g.was])) for (let page = 1; page <= 5; page++) {
+      const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/commits?sha=${CFG.branch}&path=${encodeURIComponent(file)}&per_page=100&page=${page}`, { signal: AbortSignal.timeout?.(9000) }); if (!r.ok) throw new Error("GitHub " + r.status);
+      const l = await r.json(); for (const c of l) if (!/^\s*delete \S+\s*$/i.test(c.commit.message)) seen.set(c.sha, { t: Date.parse(c.commit.committer.date), note: noteOf(c.commit.message) }); if (l.length < 100) break;
+    }
+    const list = [...seen.values()].sort((a, b) => a.t - b.t); if (list.length) { all[g.id] = { at: Date.now(), list }; store.set("past", all); } return list;
+  } catch (e) { console.warn("Update history:", e.message); return kept?.list || []; }
+}
+async function drawPast(g, all = false) {
+  const list = await historyOf(g), box = $("#d-past"); if (!box || box.dataset.id !== g.id) return;
+  $("#d-born").textContent = list.length ? dayOf(list[0].t) : "Not available"; $("#d-last").textContent = list.length ? dayOf(list.at(-1).t) : "Not available";
+  if (!list.length) { box.innerHTML = `<li class="none-yet">The update history can't be loaded right now.</li>`; return; }
+  const rows = list.map((u, i) => `<li><b>${i ? "Update " + i : "Release"}</b><time datetime="${new Date(u.t).toISOString()}" title="${esc(when(u.t))}">${dayOf(u.t)}</time>${u.note ? `<p>${esc(u.note)}</p>` : ""}</li>`).reverse(), more = !all && rows.length > 5;
+  box.innerHTML = (more ? rows.slice(0, 4) : rows).join("") + (more ? `<li class="more"><button class="textlink" id="d-more">Show all ${rows.length} versions</button></li>` : ""); if (more) $("#d-more").onclick = () => drawPast(g, true);
 }
 
 /* a shared link: .../#play=name opens that game's page */
@@ -1810,6 +1849,15 @@ async function recheck() {
   else if (banNow && !AUTH.bans.some(x => x.id === banNow.id)) $("#ban").close();
 }
 setInterval(() => { if (S.booted && AUTH.user && !document.hidden) recheck(); }, 45000);
+/* logged in or out in another tab, or from inside a game */
+addEventListener("storage", e => { if (e.key === "oa2.user" && S.booted) { const was = !!AUTH.user; recheck().then(() => { if (!was && AUTH.user && $("#gate").open) $("#gate").close(); }); } });
+/* a game opened this page just to log in: #login. Finish by closing it again */
+function gameLogin() {
+  if (location.hash === "#login") { history.replaceState(null, "", location.pathname + location.search); try { sessionStorage.setItem("oa2.fromgame", "1"); } catch {} if (!AUTH.user) openGate(); }
+  let from; try { from = sessionStorage.getItem("oa2.fromgame"); } catch {} if (!from || !AUTH.user) return;
+  try { sessionStorage.removeItem("oa2.fromgame"); } catch {} toast("You're logged in", "You can close this tab and go back to your game.", { icon: "check", kind: "good", ms: 15000 }); setTimeout(() => window.close(), 900);
+}
+addEventListener("hashchange", () => { if (S.booted) gameLogin(); });
 document.addEventListener("visibilitychange", () => { if (S.booted && AUTH.user && !document.hidden) recheck(); });
 
 const drawAdmin = () => $("#b-admin").hidden = !AUTH.user?.admin;
@@ -2019,6 +2067,7 @@ function watchFrames() {
   if (S.nowKnown) { const fresh = S.games.filter(g => g.isNew).length; if (fresh) toast(`${plural(fresh, "new game")} on the shelf`, "Look for the New flag.", { icon: "star" }); P.known = [...new Set([...(P.known || []), ...S.nowKnown])]; save(); }
   netState(); watchFrames(); $("#b-check").hidden = !isDev;
   drawAdmin(); const hold = AUTH.banFor(null); if (hold) { showBan(hold); return; }
+  gameLogin();
   if (AUTH.fresh) toast(`Welcome, ${AUTH.user.name}`, "Online games are unlocked.", { icon: "unlock", kind: "good" });
   if (AUTH.problem) toast("Not logged in", AUTH.problem, { icon: "lock", kind: "warn", ms: 9000 });
   if (AUTH.returnTo && byId(AUTH.returnTo) && AUTH.user) showDetails(byId(AUTH.returnTo));

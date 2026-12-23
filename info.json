@@ -3,6 +3,7 @@
   "games": [
     {
       "file": "murdermayhem2.html",
+      "formerly": ["MurderMayhem2.html"],
       "title": "Murder Mayhem 2",
       "tagline": "One guest is the Murderer. Find out who before it's too late.",
       "tags": ["multiplayer", "3D", "mystery"],
@@ -21,6 +22,7 @@
     "canplayloggedout": "true = offline game, anyone can play. false = online game, players must log in. If you leave it out, the tag \"offline\" counts as true and everything else needs a login.",
     "models": "Optional. AI models used, shown on the details page.",
     "bio": "Optional. Longer description for the details page.",
+    "formerly": "Optional. Old filenames, so the update history carries on after a rename.",
     "hidden": "true removes the game from the shelf."
   }
 }
