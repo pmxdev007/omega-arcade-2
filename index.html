@@ -41,6 +41,7 @@ html[data-look="toxin"]{--accent:#a9ff4f;--second:#1fd6b0;--accent-ink:#0c1702}
 html[data-look="ultra"]{--accent:#ab8dff;--second:#ff5fd0;--accent-ink:#0d0420}
 html[data-look="ember"]{--accent:#ff8152;--second:#ff3d6e;--accent-ink:#1d0802}
 html[data-look="frost"]{--accent:#d3f3ff;--second:#5fa8ff;--accent-ink:#04121a}
+html[data-look="banned"]{--accent:#ff4d5e;--second:#ff9350;--accent-ink:#1f0206}
 html[data-look="overdrive"]{--accent:#6ff7ff;--second:#ffb14d;--accent-ink:#021416}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -307,6 +308,7 @@ html[data-playing] #app *,html[data-playing] #app *::before,html[data-playing] b
 .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding:10px 14px 0 0;font-size:14px;color:var(--muted)}
 .access{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--online)}
 .access.open{color:var(--open)}
+.access.no{color:#ff7d88}
 .access .ic{width:1.15em;height:1.15em}
 .mastery{display:inline-flex;align-items:center;gap:8px}
 .mastery svg{width:32px;height:auto;display:block}
@@ -470,6 +472,39 @@ html[data-fx="high"] #gate[open] .gate-form{animation:panel .55s var(--ease) .12
 #gate.enter>.scene{opacity:0;transition:opacity .5s .2s}
 #gate.enter::backdrop{opacity:0;transition:opacity .5s .2s}
 #gate.enter .gate-form,#gate.enter .gate-name,#gate.enter .orbit,#gate.enter .hole,#gate.enter .gate-x{opacity:0!important;transition:opacity .2s}
+
+/* ==========================================================================
+   BAN SCREEN AND ADMIN PANEL
+   ========================================================================== */
+#ban{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);overflow:hidden auto}
+#ban[open]{animation:fade .3s}
+#ban>.scene{z-index:0}
+.ban-in{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1fr);gap:clamp(20px,4vw,72px);align-items:center;max-width:1440px;margin-inline:auto;padding:clamp(20px,3vw,48px)}
+.ban-in .gate3d{width:min(100%,78dvh,760px);justify-self:center}
+.ban-box{--c:28px;--edge:linear-gradient(140deg,var(--accent),var(--line) 34%,var(--line) 66%,var(--second));padding:clamp(24px,3vw,46px)}
+.ban-box h2{font:900 clamp(27px,3vw,50px)/1.05 var(--display);text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.ban-box>p{color:var(--muted);margin-top:12px;font-size:17px}
+.ban-why{margin-top:24px;padding:14px 18px;background:var(--bg-2);border-left:3px solid var(--accent)}
+.ban-box dt{color:var(--faint);font-size:15px}
+.ban-box dd{margin-top:3px;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.ban-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:20px}
+.ban-two .big{font:700 24px/1.2 var(--display)}
+.ban-box .btn{margin-top:26px}
+.ban-box .fine{margin-top:22px}
+.who-list{display:grid;gap:8px;margin-top:16px}
+.who-row{--c:10px;--face:var(--bg-2);display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;width:100%;padding:12px 16px;text-align:left}
+.who-row:hover{--edge:var(--accent)}
+.who-row b{font-weight:600;overflow-wrap:anywhere}.who-row small{color:var(--muted);font-size:14px}
+.pill{padding:3px 11px;font-weight:600;font-size:14px;background:var(--surface-3);color:var(--muted);white-space:nowrap}
+.pill.red{background:#4a1620;color:#ffb3bb}
+.adm-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.adm-bar .fieldbox{flex:1 1 240px}
+.adm-form{display:grid;gap:18px;margin-top:14px}
+.adm-form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.adm-form .lab{display:block;font-weight:600;margin-bottom:7px}
+.adm h3{font:700 17px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase;margin-top:28px}
+.adm-ban{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.adm-ban p{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+@media (max-width:900px){.ban-in{grid-template-columns:minmax(0,1fr);align-content:start}.ban-in .gate3d{width:min(64vw,300px)}}
 
 /* ==========================================================================
    GAME PLAYER
@@ -649,7 +684,7 @@ html[data-fx="lite"] .card.veiled .card-art :is(img,canvas){filter:none;visibili
 
   <footer class="foot">
     <span>Omega Arcade 2</span>
-    <nav><button class="textlink" data-open="settings">Settings</button><button class="textlink" data-open="badges">Badges</button><button class="textlink" id="b-check" hidden>Shelf check</button></nav>
+    <nav><button class="textlink" data-open="settings">Settings</button><button class="textlink" data-open="badges">Badges</button><button class="textlink" id="b-admin" hidden>Players and bans</button><button class="textlink" id="b-check" hidden>Shelf check</button></nav>
   </footer>
 </div>
 
@@ -688,6 +723,17 @@ html[data-fx="lite"] .card.veiled .card-art :is(img,canvas){filter:none;visibili
   </div>
 </dialog>
 
+<dialog id="ban" aria-labelledby="ban-h">
+  <div class="scene" aria-hidden="true"><div class="mesh"></div><div class="floor"><i></i></div><div class="horizon"></div></div>
+  <div class="ban-in"><div class="gate3d" id="ban-gate" aria-hidden="true"></div>
+    <div class="ban-box cut"><h2 id="ban-h"></h2><p id="ban-sub"></p>
+      <dl class="ban-why"><dt>Reason</dt><dd id="ban-why"></dd></dl>
+      <dl class="ban-two"><div><dt id="ban-k1"></dt><dd class="big num" id="ban-v1"></dd></div><div><dt id="ban-k2"></dt><dd id="ban-v2"></dd></div></dl>
+      <button class="btn main big cut" data-close id="ban-back">Back to the arcade</button>
+      <p class="fine" id="ban-id"></p></div></div>
+</dialog>
+<dialog class="sheet cut adm" id="admin" aria-label="Players"></dialog>
+
 <div id="player" role="dialog" aria-modal="true" aria-label="Game" hidden>
   <div class="bar">
     <span id="p-logo" aria-hidden="true"></span><b id="p-title"></b><span class="sess num" id="p-sess"></span>
@@ -723,6 +769,8 @@ const CFG = {
    Players log in on kosmicode.org and are sent back here (OAuth 2.0 with PKCE).
    The arcade reads their public profile once, remembers their name on this device
    for a while, and throws the access token away. It never writes to Kosmicode.
+   The arcade's own server on omega-arcade.fun checks the login and keeps the list of
+   players and bans.
 
    Each arcade link has its own app ID. These IDs are public. The client_secret is
    NOT needed here and must never be put in this file.
@@ -737,8 +785,23 @@ const LOGIN_DAYS = 30;      /* how long a login lasts on one device */
 /* the www address has no app ID of its own, so use the main one */
 if (location.hostname === "www.omega-arcade.fun") location.replace("https://omega-arcade.fun/" + location.search + location.hash);
 
+const SERVER = "https://omega-arcade.fun";
+const FUN = location.origin === SERVER;      /* here every game has its own address: gamename.omega-arcade.fun */
+
 const AUTH = {
-  user: null, problem: "", returnTo: "",
+  user: null, bans: [], problem: "", returnTo: "",
+  /* talk to the arcade server. null means it could not be reached */
+  async call(path, body) {
+    const u = store.get("user", null), headers = {}; if (body) headers["Content-Type"] = "application/json"; if (!FUN && u?.token) headers.Authorization = "Bearer " + u.token;
+    try {
+      const r = await fetch(SERVER + "/api/" + path, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout?.(9000) });
+      if (!/json/.test(r.headers.get("content-type") || "")) return null; return { status: r.status, ok: r.ok, ...(await r.json()) };
+    } catch { return null; }
+  },
+  keep(u, bans, token) { this.bans = bans || []; const old = store.get("user", null); store.set("user", { id: u.id, name: u.name, bans: this.bans, token: token || old?.token, at: old?.id === u.id && !token ? old.at : Date.now() }); return u; },
+  /* ask the server again: still logged in, and any new or lifted bans? */
+  async check() { const r = await this.call("me"); if (!r?.ok) return; if (r.user) { this.user = this.keep(r.user, r.bans); } else if (this.user && (FUN || store.get("user", null)?.token)) { this.user = null; this.bans = []; try { localStorage.removeItem("oa2.user"); } catch {} } },
+  banFor(g) { const b = this.bans.filter(x => !x.until || x.until > Date.now()); return b.find(x => x.scope === "site") || (g && (b.find(x => x.scope === "game" && x.game === g.id) || (!g.open && b.find(x => x.scope === "online")))) || null; },
   get app() { return isWeb ? LOGIN_APPS[BASE] : undefined; },
   get ready() { return !!this.app; },
 
@@ -746,8 +809,9 @@ const AUTH = {
   async restore() {
     const q = new URLSearchParams(location.search);
     if (this.ready && q.has("state") && (q.has("code") || q.has("error"))) return this.finish(q);
-    const u = store.get("user", null);
-    return this.ready && u?.id && Date.now() - u.at < LOGIN_DAYS * 864e5 ? { id: u.id, name: u.name } : null;
+    const u = store.get("user", null); if (!this.ready) return null;
+    if (u?.id && Date.now() - u.at < LOGIN_DAYS * 864e5) { this.user = { id: u.id, name: u.name }; this.bans = u.bans || []; } else if (!FUN) return null;
+    await this.check(); return this.user;
   },
   /* leaves the page; the player comes back through finish() */
   async signIn({ game = "" } = {}) {
@@ -767,6 +831,10 @@ const AUTH = {
       /* the state must match the one we made, so nobody can log a player in with a forged link */
       if (!was || was.state !== q.get("state")) throw new Error("state");
       if (q.has("error")) { this.problem = "Kosmicode login was cancelled."; return null; }
+      const s = await this.call("login", { code: q.get("code"), verifier: was.verifier, redirect: BASE });
+      if (s?.ok) { this.fresh = true; return this.keep(s.user, s.bans, s.token || "cookie"); }
+      if (s || FUN) throw new Error(s?.error || "the arcade server did not answer");
+      /* github.io link while the arcade server is not up: ask Kosmicode directly */
       const ask = async (path, o) => { const r = await fetch(KOSMICODE + path, { ...o, signal: AbortSignal.timeout?.(8000) }), d = await r.json(); if (!r.ok) throw new Error(path + " " + r.status + " " + (d?.error?.message || d?.error_description || "")); return d; };
       const t = await ask("/api/oauth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grant_type: "authorization_code", client_id: this.app, code: q.get("code"), redirect_uri: BASE, code_verifier: was.verifier }) });
       const token = t.access_token || t.accessToken; if (!token) throw new Error("no access token in the reply");
@@ -774,10 +842,10 @@ const AUTH = {
       const id = p.sub ?? p.id ?? p.username, name = p.display_name || p.displayName || p.name || p.preferred_username || p.username;
       if (id == null || id === "") throw new Error("no user in the reply");
       const u = { id: String(id), name: String(name || "Player").slice(0, 40) };
-      store.set("user", { ...u, at: Date.now() }); this.fresh = true; return u;
+      this.fresh = true; return this.keep(u, []);
     } catch (e) { console.warn("Kosmicode login:", e.message); this.problem = "The Kosmicode login didn't go through. Please try again."; return null; }
   },
-  async signOut() { try { localStorage.removeItem("oa2.user"); } catch {} },
+  async signOut() { const r = await this.call("logout", {}); if (r?.status === 403) return false; this.bans = []; try { localStorage.removeItem("oa2.user"); } catch {} },
 };
 
 /* ==========================================================================
@@ -1269,7 +1337,7 @@ function sample(g, img) {
    8. DRAWING THE PAGE
    ========================================================================== */
 const cards = new Map();
-const accessHTML = g => g.open ? `<span class="access open">${ic("unlock")}No login needed</span>` : `<span class="access">${ic(AUTH.user ? "globe" : "lock")}${AUTH.user ? "Online" : "Log in to play"}</span>`;
+const accessHTML = g => AUTH.banFor(g) ? `<span class="access no">${ic("lock")}Banned</span>` : g.open ? `<span class="access open">${ic("unlock")}No login needed</span>` : `<span class="access">${ic(AUTH.user ? "globe" : "lock")}${AUTH.user ? "Online" : "Log in to play"}</span>`;
 
 function makeCard(g) {
   const c = document.createElement("article");
@@ -1283,9 +1351,9 @@ function makeCard(g) {
 }
 function dressCard(g) {
   const c = cards.get(g.id); if (!c) return;
-  const ok = canPlay(g), sec = secs(g), hide = P.set.veil && !played(g), nm = hide ? "Mystery game" : g.title, n = chargeOf(sec);
+  const ok = canPlay(g) && !AUTH.banFor(g), sec = secs(g), hide = P.set.veil && !played(g), nm = hide ? "Mystery game" : g.title, n = chargeOf(sec);
   c.classList.toggle("locked", !ok); c.classList.toggle("veiled", hide);
-  $(".card-hit", c).setAttribute("aria-label", ok ? `Play ${nm}` : `Log in to play ${nm}`);
+  $(".card-hit", c).setAttribute("aria-label", ok ? `Play ${nm}` : canPlay(g) ? `${nm}, you're banned from this game` : `Log in to play ${nm}`);
   $(".card-go", c).innerHTML = ic(ok ? "play" : "lock");
   $("h3", c).textContent = nm; const t = $(".tag-line", c); t.textContent = hide ? "Play it once to reveal it." : g.line; t.hidden = !t.textContent;
   $(".flags", c).innerHTML = (g.updated ? `<span class="flag up">Updated</span>` : g.isNew ? `<span class="flag">New</span>` : g.hot ? `<span class="flag">Hot</span>` : "") + (S.saved.has(g.id) ? `<span class="flag kept">Saved</span>` : "");
@@ -1441,13 +1509,17 @@ function settle() {
    ========================================================================== */
 const player = { g: null, frame: null, run: 0, sess: 0, timer: 0, last: 0, dirty: 0, lucky: false };
 const byId = id => S.games.find(g => g.id === id);
-const urlOf = g => BASE + g.file.split("/").map(encodeURIComponent).join("/");
+/* murder_mayhem.html -> murder-mayhem. The server has the same function; keep them alike. */
+const slugOf = file => { const s = file.split("/").pop().replace(/\.html?$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, ""); return ["www", "api", "admin", "mail", "ftp", "cdn", "static", "status"].includes(s) ? s + "-game" : s; };
+const homeOf = g => `https://${slugOf(g.file)}.omega-arcade.fun/`;
+const urlOf = g => FUN ? homeOf(g) + "play" : BASE + g.file.split("/").map(encodeURIComponent).join("/");
 
 function tryPlay(g, { lucky = false } = {}) {
   if (!g) return;
   if (!canPlay(g)) { snd.locked(); openGate(g); return; }
+  if (AUTH.banFor(g)) { snd.locked(); showBan(AUTH.banFor(g)); return; }
   snd.start(); $$("dialog[open]").forEach(x => x.close()); player.lucky = lucky; player.counted = false;
-  if (P.set.newTab) { window.open(urlOf(g), "_blank"); countPlay(g); refresh(); return; }
+  if (P.set.newTab) { window.open(FUN ? homeOf(g) : urlOf(g), "_blank"); countPlay(g); refresh(); return; }
   openPlayer(g);
 }
 /* a visit only counts once the game's file has really arrived */
@@ -1486,7 +1558,7 @@ async function loadGame(g) {
   raiseGate($("#veil-gate"), { two: true, e: .04 });
   const live = () => run === player.run && player.g === g;
     try {
-    const r = isWeb ? await fetch(url, { cache: "no-cache", headers: { "x-oa2": "1" } }) : null;
+    const r = isWeb && !FUN ? await fetch(url, { cache: "no-cache", headers: { "x-oa2": "1" } }) : null;
     if (!live()) return;
     if (r && !r.ok) return loadFail(g, r.status === 404 ? "This game's file isn't on the site yet." : "The game didn't load. Try again in a moment.");
     const sw = r && r.body && window.caches && (await navigator.serviceWorker?.getRegistration())?.active;
@@ -1541,7 +1613,8 @@ async function toggleSaved(g, btn) {
   }
   dressCard(g); drawShelf(); if ($("#details").open) showDetails(g);
 }
-const canSave = g => isWeb && g.open && "caches" in window && "serviceWorker" in navigator;
+const canSave = g => isWeb && !FUN &&      /* a game on its own address can't be stored by this page */
+  g.open && "caches" in window && "serviceWorker" in navigator;
 
 /* ==========================================================================
    11. SHEETS
@@ -1571,7 +1644,7 @@ function showDetails(g) {
   if (like.length) $(".like .rail", d).append(...like.map(x => { const b = document.createElement("button"); b.className = "resume cut"; b.dataset.info = x.id; b.innerHTML = `<span class="pic"></span><span><b>${esc(x.title)}</b><small>${x.open ? "No login needed" : "Online"}</small></span>`; $(".pic", b).append(art(x)); return b; }));
   $("#d-fav").onclick = () => { toggleFav(g); $("#d-fav").innerHTML = ic("heart") + (P.favs.includes(g.id) ? "Remove favourite" : "Favourite"); };
   if ($("#d-save")) $("#d-save").onclick = e => toggleSaved(g, e.currentTarget);
-  $("#d-link").onclick = async () => { const u = `${BASE}#play=${encodeURIComponent(g.file.replace(/\.html?$/i, ""))}`; try { await navigator.clipboard.writeText(u); toast("Link copied", "Send it to a friend to show them this game.", { icon: "link", kind: "good" }); } catch { prompt("Copy this link", u); } };
+  $("#d-link").onclick = async () => { const u = FUN ? homeOf(g) : `${BASE}#play=${encodeURIComponent(g.file.replace(/\.html?$/i, ""))}`; try { await navigator.clipboard.writeText(u); toast("Link copied", "Send it to a friend to show them this game.", { icon: "link", kind: "good" }); } catch { prompt("Copy this link", u); } };
   openSheet(d);
 }
 
@@ -1628,8 +1701,7 @@ function drawMe() {
       <li><div><b>Effects</b><p>Lite turns off tilting cards, sparks and moving lights. It looks the same and runs easier on slower computers.</p></div><label class="fieldbox cut"><span class="sr">Effects</span><select data-set="fx"><option value="auto">Automatic (${root.dataset.fx === "high" ? "full" : "lite"})</option><option value="high">Full</option><option value="lite">Lite</option></select></label></li>
       <li><div><b id="o1">Sounds</b><p>Clicks and chimes in the arcade. Games have their own sound.</p></div><input type="checkbox" class="switch" aria-labelledby="o1" data-set="sound"></li>
       <li><div><b id="o2">Open games in a new tab</b><p>Playing time isn't counted in this mode.</p></div><input type="checkbox" class="switch" aria-labelledby="o2" data-set="newTab"></li>
-      <li><div><b id="o3">Mystery mode</b><p>Hide the name and picture of games you haven't played yet.</p></div><input type="checkbox" class="switch" aria-labelledby="o3" data-set="veil"></li>
-      <li><div><b>Start over</b><p>Clears your level, badges, favourites and playing time on this device.</p></div><button class="btn cut" id="b-reset">Clear progress</button></li></ul>`,
+      <li><div><b id="o3">Mystery mode</b><p>Hide the name and picture of games you haven't played yet.</p></div><input type="checkbox" class="switch" aria-labelledby="o3" data-set="veil"></li></ul>`,
   };
   d.innerHTML = `${xBtn}<div class="scroll"><div class="pad"><div class="pc"><div class="badge">${mark("slim", { lit: Math.floor(L.frac * 7) })}${ic(P.emblem)}</div><div><h2>${esc(AUTH.user?.name || P.name || "Guest")}</h2><p class="lv">Level ${L.n}, ${titleOf(L.n)}</p><div class="meter"><i style="--v:${L.frac}"></i></div><p class="lv num">${Math.floor(L.have)} of ${L.need} XP</p>
     <div class="d-acts" style="margin-top:12px"><button class="btn cut" data-open="gate">${AUTH.user ? "Change emblem" : "Edit name and emblem"}</button>${AUTH.user ? `<button class="btn cut" id="b-out">Log out</button>` : ""}</div></div></div>
@@ -1677,7 +1749,7 @@ function openGate(g = null, edit = false) {
   $("#g-namebox").hidden = !edit || !!u;
   $("#gate-h").textContent = edit ? "Your player card" : g ? `Log in to play ${secret(g) ? "this game" : g.title}` : "Log in";
   $("#gate-why").textContent = edit ? (u ? "Pick your emblem. Your name comes from Kosmicode." : "Pick a name and emblem. They're saved on this device.") : g ? "This one is an online game, so it needs a Kosmicode account." : "Online games need a Kosmicode account. Everything marked “No login needed” is open to everyone.";
-  $("#gate-msg").hidden = edit; gateNote(AUTH.ready ? "You'll log in on kosmicode.org, then come straight back. The arcade only sees your public profile, never your password or email." : "Logging in only works on the live site.");
+  $("#gate-msg").hidden = edit; gateNote(AUTH.ready ? "You'll log in on kosmicode.org, then come straight back. The arcade only sees your public profile, never your password or email, and keeps a list of who has logged in." : "Logging in only works on the live site.");
   $("#gate-guest").hidden = edit; $("#gate-preview").hidden = edit || !isDev;
   $("#gate").open || $("#gate").showModal(); raiseGate($("#gate-3d"), { inside: ic(P.emblem), e: 0, b: 0, snap: true }); Gate.set({ b: 1 }); gateLive(); liftToasts(); if (canHover) (edit && !u ? f.name : $("#gate-go")).focus();
 }
@@ -1700,7 +1772,91 @@ $("#gate-form").addEventListener("submit", async e => {
 addEventListener("pageshow", e => { if (e.persisted && $("#gate").open && !gateEdit) openGate(gateFor); });
 $("#gate-guest").onclick = () => { keepCard(); $("#gate").close(); };
 $("#gate-preview").onclick = () => { keepCard(); try { sessionStorage.setItem("oa2.preview", "1"); } catch {} enter({ id: "preview", name: P.name || "Preview" }); };
-async function logOut() { await AUTH.signOut(); AUTH.user = null; try { sessionStorage.removeItem("oa2.preview"); } catch {} $("#me").close(); openShelf(); drawAll(); for (const g of S.games) dressCard(g); toast("Logged out", "", { icon: "lock" }); }
+async function logOut() { if (await AUTH.signOut() === false) { toast("You can't log out while banned", "", { icon: "lock", kind: "warn" }); return; } AUTH.user = null; try { sessionStorage.removeItem("oa2.preview"); } catch {} $("#me").close(); openShelf(); drawAll(); drawAdmin(); for (const g of S.games) dressCard(g); toast("Logged out", "", { icon: "lock" }); }
+
+/* ==========================================================================
+   12b. BAN SCREEN AND ADMIN PANEL
+   The server decides who is banned; this only shows it. The horseshoe refills as a
+   temporary ban runs out.
+   ========================================================================== */
+let banNow = null, banTimer = 0;
+const when = t => new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+function timeLeft(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${s % 60}s` : `${m}m ${s % 60}s`; }
+const banGame = b => S.all.find(g => g.id === b.game)?.title || b.game.replace(/\.html?$/i, "");
+function showBan(b) {
+  const d = $("#ban"), all = b.scope === "site"; if (banNow?.id === b.id && d.open) return; banNow = b;
+  $$("dialog[open]").forEach(x => x !== d && x.close()); root.dataset.look = "banned";
+  $("#ban-h").textContent = all ? "You're banned from Omega Arcade" : b.scope === "online" ? "You're banned from online games" : `You're banned from ${banGame(b)}`;
+  $("#ban-sub").textContent = all ? "Your account can't use the arcade or any of its games." : b.scope === "online" ? "Games that don't need a login still work." : "The rest of the arcade still works.";
+  $("#ban-why").textContent = b.reason || "No reason was given."; $("#ban-k1").textContent = b.until ? "Time left" : "Length"; $("#ban-k2").textContent = b.until ? "Ends" : "Banned on"; $("#ban-v2").textContent = when(b.until || b.at);
+  $("#ban-id").textContent = `Think this is a mistake? Tell the arcade's owner your ban number: ${b.id}`; $("#ban-back").hidden = all;
+  d.open || d.showModal(); raiseGate($("#ban-gate"), { inside: ic("lock"), e: 0, b: 0 }); Gate.set({ b: 1 });
+  clearInterval(banTimer); const tick = async () => {
+    Gate.set({ e: b.until ? clamp((Date.now() - b.at) / (b.until - b.at), 0, 1) : 0 }); $("#ban-v1").textContent = b.until ? timeLeft(b.until - Date.now()) : "Permanent";
+    if (b.until && b.until <= Date.now()) { clearInterval(banTimer); await recheck(); if (banNow === b) $("#ban").close(); toast("Your ban has ended", "Welcome back.", { icon: "unlock", kind: "good" }); }
+  }; tick(); banTimer = setInterval(tick, 1000);
+}
+$("#ban").addEventListener("cancel", e => { if (banNow?.scope === "site") e.preventDefault(); });
+$("#ban").addEventListener("close", () => {
+  clearInterval(banTimer); root.dataset.look = P.look; Gate.colours();
+  const still = AUTH.banFor(null); banNow = null; if (still) showBan(still); else if (!player.g) heroGate();
+});
+/* new bans and lifted ones take effect without reloading, also in the middle of a game */
+async function recheck() {
+  const before = JSON.stringify([AUTH.user?.id, AUTH.bans.map(b => b.id)]); await AUTH.check();
+  if (JSON.stringify([AUTH.user?.id, AUTH.bans.map(b => b.id)]) !== before) { openShelf(); drawAll(); for (const g of S.games) dressCard(g); drawAdmin(); }
+  const b = AUTH.banFor(player.g);
+  if (b) { if (player.g) closePlayer(); showBan(b); } else if (player.g && !canPlay(player.g)) { const g = player.g; closePlayer(); openGate(g); }
+  else if (banNow && !AUTH.bans.some(x => x.id === banNow.id)) $("#ban").close();
+}
+setInterval(() => { if (S.booted && AUTH.user && !document.hidden) recheck(); }, 45000);
+document.addEventListener("visibilitychange", () => { if (S.booted && AUTH.user && !document.hidden) recheck(); });
+
+const drawAdmin = () => $("#b-admin").hidden = !AUTH.user?.admin;
+const ADM = { q: "", banned: false, n: 0 };
+const scopeName = b => b.scope === "site" ? "Whole arcade" : b.scope === "online" ? "All online games" : banGame(b);
+async function openAdmin() {
+  const d = $("#admin");
+  d.innerHTML = `${xBtn}<div class="scroll"><div class="pad"><h2>Players</h2><p class="d-text" id="adm-sum">Everyone who has logged in to the arcade.</p>
+    <div class="adm-bar"><label class="fieldbox cut"><span class="sr">Search players</span>${ic("search")}<input id="adm-q" type="search" placeholder="Search by name or Kosmicode ID" autocomplete="off"></label>
+    <div class="seg"><button class="cut" data-adm="all">All</button><button class="cut" data-adm="banned">Banned</button></div></div><div class="who-list" id="adm-list"></div></div></div>`;
+  $("#adm-q").value = ADM.q; let t; $("#adm-q").oninput = e => { ADM.q = e.target.value; clearTimeout(t); t = setTimeout(listPlayers, 250); };
+  $$("[data-adm]", d).forEach(b => b.onclick = () => { ADM.banned = b.dataset.adm === "banned"; listPlayers(); }); openSheet(d); listPlayers();
+}
+async function listPlayers() {
+  const n = ++ADM.n; $$("[data-adm]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.adm === "banned") === ADM.banned));
+  const r = await AUTH.call(`admin/players?q=${encodeURIComponent(ADM.q)}&banned=${ADM.banned ? 1 : 0}`), box = $("#adm-list"); if (n !== ADM.n || !box) return;
+  if (!r?.ok) { box.innerHTML = `<p class="d-text">${esc(r?.error || "Couldn't reach the arcade server. Try again in a moment.")}</p>`; return; }
+  $("#adm-sum").textContent = `${plural(r.total, "player")} have logged in. ${r.banned} banned right now.`;
+  box.innerHTML = r.players.map(p => `<button class="who-row cut" data-who="${esc(p.id)}"><b>${esc(p.name)}</b><span class="pill ${p.bans ? "red" : ""}">${p.admin ? "Admin" : p.bans ? "Banned" : "OK"}</span><small>${p.username ? "@" + esc(p.username) + ", " : ""}last seen ${esc(when(p.last_seen))}</small></button>`).join("") || `<p class="d-text">No players match.</p>`;
+  $$("[data-who]", box).forEach(b => b.onclick = () => openPlayerCard(b.dataset.who));
+}
+async function openPlayerCard(id) {
+  const r = await AUTH.call("admin/player?id=" + encodeURIComponent(id)), d = $("#admin"); if (!r?.ok) { toast("Couldn't open that player", r?.error || "", { icon: "info", kind: "warn" }); return; }
+  const p = r.player, live = r.bans.filter(b => b.live), past = r.bans.filter(b => !b.live);
+  const row = b => `<li class="adm-ban"><div><b>${esc(scopeName(b))}</b><p>${esc(b.reason || "No reason given")}</p><p>${b.live ? b.until ? "Until " + esc(when(b.until)) : "Permanent" : b.lifted ? "Lifted " + esc(when(b.lifted)) : "Ended " + esc(when(b.until))}. Ban number ${b.id}</p></div>${b.live ? `<button class="btn cut" data-lift="${b.id}">Unban</button>` : ""}</li>`;
+  d.innerHTML = `${xBtn}<div class="scroll"><div class="pad"><button class="textlink" id="adm-back">All players</button><h2 style="margin-top:12px">${esc(p.name)}</h2>
+    <p class="d-text">${p.username ? "@" + esc(p.username) + " on Kosmicode. " : ""}First login ${esc(when(p.first_seen))}. Kosmicode ID: ${esc(p.id)}</p>
+    ${live.length ? `<h3>Active bans</h3><ul>${live.map(row).join("")}</ul>` : ""}
+    ${p.admin ? `<p class="d-text">This is an admin account, so it can't be banned.</p>` : `<h3>New ban</h3><form class="adm-form" id="adm-form"><div class="two">
+      <label><span class="lab">Ban from</span><span class="fieldbox cut"><select name="scope"><option value="online">All online games</option><option value="game">One game</option><option value="site">The whole arcade</option></select></span></label>
+      <label id="adm-game" hidden><span class="lab">Game</span><span class="fieldbox cut"><select name="game">${S.all.map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join("")}</select></span></label>
+      <label><span class="lab">For how long</span><span class="fieldbox cut"><select name="time"><option value="1">1 hour</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option><option value="date">Until a date</option><option value="ever">Permanent</option></select></span></label>
+      <label id="adm-date" hidden><span class="lab">Ends</span><span class="fieldbox cut"><input name="date" type="datetime-local"></span></label></div>
+      <label><span class="lab">Reason (the player sees this)</span><span class="fieldbox cut"><input name="reason" maxlength="300" autocomplete="off" placeholder="What did they do?"></span></label>
+      <button class="btn main big cut" type="submit">Ban ${esc(p.name)}</button></form>`}
+    ${past.length ? `<h3>Past bans</h3><ul>${past.map(row).join("")}</ul>` : ""}</div></div>`;
+  $("#adm-back").onclick = openAdmin; openSheet(d); const f = $("#adm-form");
+  $$("[data-lift]", d).forEach(b => b.onclick = async () => { b.disabled = true; const x = await AUTH.call("admin/unban", { ban: +b.dataset.lift }); toast(x?.ok ? `Unbanned ${p.name}` : "That didn't work", x?.ok ? "" : x?.error || "Try again in a moment.", { icon: x?.ok ? "unlock" : "info", kind: x?.ok ? "good" : "warn" }); openPlayerCard(id); });
+  if (!f) return;
+  f.onchange = () => { $("#adm-game").hidden = f.scope.value !== "game"; $("#adm-date").hidden = f.time.value !== "date"; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const t = f.time.value, until = t === "ever" ? null : t === "date" ? new Date(f.date.value).getTime() : Date.now() + t * 36e5;
+    if (Number.isNaN(until)) { toast("Pick an end date first", "", { icon: "info", kind: "warn" }); return; }
+    const go = $("button", f); go.disabled = true; const x = await AUTH.call("admin/ban", { id, scope: f.scope.value, game: f.scope.value === "game" ? f.game.value : "", until, reason: f.reason.value });
+    if (x?.ok) { toast(`Banned ${p.name}`, "It takes effect within a minute.", { icon: "lock", kind: "good" }); openPlayerCard(id); } else { go.disabled = false; toast("The ban wasn't saved", x?.error || "Try again in a moment.", { icon: "info", kind: "warn" }); }
+  };
+}
 
 /* ==========================================================================
    13. arcade.cmd: same commands as the first arcade
@@ -1751,12 +1907,12 @@ document.addEventListener("click", e => {
     case "b-dense": P.set.dense = !P.set.dense; save(); drawShelf(); break;
     case "b-clear": S.q = S.tag = $("#q").value = ""; S.filter = "all"; drawAll(true); break;
     case "b-check": openCheck(); break;
+    case "b-admin": openAdmin(); break;
     case "b-out": logOut(); break;
-    case "b-reset": if (t.dataset.sure) { const keep = { name: P.name, emblem: P.emblem, set: P.set, known: P.known }; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh(), keep); root.dataset.look = P.look; Gate.colours(); save(true); drawAll(); for (const g of S.games) dressCard(g); drawMe(); toast("Progress cleared"); } else { t.dataset.sure = 1; t.textContent = "Tap again to clear"; setTimeout(() => { if (t.isConnected) { delete t.dataset.sure; t.textContent = "Clear progress"; } }, 4000); } break;
     case "p-close": closePlayer(); break;
     case "p-reload": loadGame(player.g); break;
     case "p-fav": toggleFav(player.g); t.setAttribute("aria-pressed", P.favs.includes(player.g.id)); break;
-    case "p-out": window.open(urlOf(player.g), "_blank"); break;
+    case "p-out": window.open(FUN ? homeOf(player.g) : urlOf(player.g), "_blank"); break;
     case "p-full": document.fullscreenElement ? document.exitFullscreen() : $("#player").requestFullscreen?.().then(() => player.frame?.focus()).catch(() => {}); break;
   }
 });
@@ -1862,6 +2018,7 @@ function watchFrames() {
   boot.style.opacity = ""; boot.classList.add("bye"); $("#app").inert = false; S.booted = true; drawShelf(true); if (!await Gate.fly(1000, boot)) { boot.classList.add("fade"); await wait(300); } boot.remove(); heroGate(true);
   if (S.nowKnown) { const fresh = S.games.filter(g => g.isNew).length; if (fresh) toast(`${plural(fresh, "new game")} on the shelf`, "Look for the New flag.", { icon: "star" }); P.known = [...new Set([...(P.known || []), ...S.nowKnown])]; save(); }
   netState(); watchFrames(); $("#b-check").hidden = !isDev;
+  drawAdmin(); const hold = AUTH.banFor(null); if (hold) { showBan(hold); return; }
   if (AUTH.fresh) toast(`Welcome, ${AUTH.user.name}`, "Online games are unlocked.", { icon: "unlock", kind: "good" });
   if (AUTH.problem) toast("Not logged in", AUTH.problem, { icon: "lock", kind: "warn", ms: 9000 });
   if (AUTH.returnTo && byId(AUTH.returnTo) && AUTH.user) showDetails(byId(AUTH.returnTo));
